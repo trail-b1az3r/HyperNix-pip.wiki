@@ -1,6 +1,6 @@
 # hypernix wiki
 
-Deep-dive reference for the `hypernix` package. For the headline tour
+ reference for the `hypernix` package. For the headline tour
 see the [top-level README](../README.md).
 
 ## Topic guides
