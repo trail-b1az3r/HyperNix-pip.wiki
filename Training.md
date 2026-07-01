@@ -148,6 +148,37 @@ smoke-testing a model shape, short continue-pretrain runs, and
 fine-tunes on hundreds of thousands of tokens. Anything serious should
 go through 🤗 `accelerate`, `torchtune`, or `nanotron`.
 
+## Advanced Distributed Training
+
+HyperNix provides massive abstractions for hardware orchestration and distributed training. You can invoke these directly or through an `instant_pot.brew()` configuration.
+
+### `ComputeFramework`
+A single abstraction layer spanning CPU, CUDA, MPS, and TPU. It automatically wraps your model in `DistributedDataParallel` (DDP) or `FullyShardedDataParallel` (FSDP) depending on the topology.
+```python
+from hypernix.compute_framework import ComputeFramework
+cf = ComputeFramework(local_rank="cuda", use_ddp=True, use_fsdp=False)
+model = cf.prepare_model(model)
+cf.backward(loss)
+cf.step(optimizer)
+```
+
+### `lazy_suzan` (Decentralized Multi-GPU)
+An extremely efficient multi-GPU training topology specifically designed to link disparate GPUs (e.g., 3x H200s or 12x 5090s) together *without* a physical NVLink bridge.
+- **Gradient Compression**: Compresses backward gradients utilizing FP8, INT8, or Top-K sparsity.
+- **P2P Ring-AllReduce**: Bypasses heavy NCCL bottlenecks via custom PyTorch peer-to-peer ring topologies.
+- **Overlapped Communication**: Hooked directly into PyTorch's backward pass, overlapping synchronization with the actual backward cycle.
+
+`lazy_suzan` is activated in an `instant_pot` recipe by simply passing `"use_lazy_suzan": True`.
+
+### `abbicus` (Dynamic Token Regulation)
+Automatic regulation of context length, curriculum tuning, and token padding/truncation during training. `Abbicus` dynamically calculates these parameters based on the model's total parameter size, dataset type, and current global step, ensuring maximum throughput.
+
+```python
+from hypernix.abbicus import Abbicus
+regulator = Abbicus(model_size_params=8e9, dataset_type="instruct")
+context_len = regulator.get_context_length(current_step=5000)
+```
+
 ## AutoModel fallback
 
 ```python

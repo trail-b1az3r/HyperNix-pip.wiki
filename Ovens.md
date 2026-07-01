@@ -94,6 +94,16 @@ oven.train(
 skips the round trip through disk: the model is already in memory, so
 training mutates it in place and then calls `save_snapshot` at the end.
 
+When using custom optimizers (`PressureCookerV3`, `StovetopV3CookerPlus`),
+parameters are taken from `old_fridge.unwrap_model(model)` so DDP/FSDP
+wrappers do not double-wrap the optimizer state.
+
+Pass `use_abbicus=True` for automatic curriculum length regulation.
+Pass `compute_framework=...` to route backward/step through a
+`ComputeFramework` instance.
+
+For multi-round dataset splits see [Tupperware.md](Tupperware.md).
+
 ## Fresh-init: `new_oven`
 
 ```python

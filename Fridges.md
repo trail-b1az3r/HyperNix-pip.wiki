@@ -6,9 +6,9 @@ training loop can stay hot.
 
 | Module | Keeps cold | Main entry points |
 |---|---|---|
-| `old_fridge` | **Weights** (freeze, stats, offload) | `freeze`, `unfreeze`, `parameter_stats`, `offload_to_cpu`, `chill_cache` |
+| `old_fridge` | **Weights** (freeze, stats, offload, unwrap) | `freeze`, `unfreeze`, `parameter_stats`, `offload_to_cpu`, `chill_cache`, `unwrap_model` |
 | `mediocre_fridge` | **Datasets** (judge training examples) | `synthesize_judge_corpus`, `collect_responses_from`, `JudgeExample` |
-| `new_fridge` | **Logs → graphs** | `parse_training_log`, `plot_loss_curve`, `plot_score_distribution` |
+| `new_fridge` | **Logs → graphs** | `parse_training_log`, `plot_loss_curve`, `plot_score_distribution`, `plot_round_losses` |
 
 ## `old_fridge` — weight housekeeping
 
@@ -53,6 +53,13 @@ active set" pattern. Returns the number of modules moved.
 
 `gc.collect()` + `torch.cuda.empty_cache()` (when CUDA is available).
 Safe to call on CPU-only hosts.
+
+### `unwrap_model(model)`
+
+Peels DDP (`.module`), FSDP (`_fsdp_wrapped_module`), and
+`torch.compile` (`_orig_mod`) wrappers so freeze/stats/optimizer binding
+see the inner parameters. Used by `CodeOven.train` when attaching
+PressureCookerV3 on distributed models.
 
 ## `mediocre_fridge` — judge-training corpus synthesis
 

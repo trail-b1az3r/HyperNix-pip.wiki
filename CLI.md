@@ -1,12 +1,12 @@
 # CLI reference
 
-`hypernix` ships a single console script, `hypernix`, which dispatches
+`hypernix` ships a console script, `hypernix` (also aliased to `hnx` for brevity), which dispatches
 to 13 subcommands plus the `all` pipeline as the default. Every
 subcommand wraps exactly one library function, so they're easy to
 script.
 
 ```
-usage: hypernix <subcommand> [options]
+usage: hypernix <subcommand> [options]  (or: hnx <subcommand> [options])
 
 Subcommands:
   all                    download -> convert -> [quantize]  (default)
@@ -29,6 +29,15 @@ Shortcuts:
 
 Run `hypernix <subcommand> --help` for per-command flags.
 ```
+
+## Additional Companion Scripts
+
+Apart from the main `hypernix` / `hnx` entry points, the package installs companion scripts:
+
+* `tvtop` — Classic TUI training dashboard.
+* `tvtop++` / `tvtoppp` — Premium TUI training dashboard with process list, block history, and dampened slope curve estimations.
+* `hyped` — Configurable high-quality chat TUI.
+* `eth` — Ethanol GPU overclock and VRAM helper.
 
 ## `all` — the classic pipeline
 

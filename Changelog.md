@@ -15,6 +15,130 @@ next release header.
 - 📚 documentation
 - 🔧 internal / plumbing
 
+## 0.70.4b11
+
+✨ **`qa` — Q&A dataset formatter.** New module (`hypernix.qa.QAProcessor`)
+turns structured datasets (JSONL, lists of dicts, plain text files) into raw
+text strings for causal LM training. Supports `question_answer` mode
+(`Question: {q}\nAnswer: {a}`) and `predict_next` concatenation mode.
+Optionally integrates with `salt_shaker` and `pepper_shaker` — seasoning is
+applied to the raw fields *before* templating so the `Question:` / `Answer:`
+keywords are never corrupted. Automatic key fallbacks handle `instruction` /
+`completion` / `prompt` / `response` naming conventions.
+
+✨ **`stml` — Short Term Memory Loss context manager.** New module
+(`hypernix.stml`) with two components:
+- **`calculate_vram_context`** — estimates the maximum safe trained context
+  length from VRAM, model size, batch size, and precision. Returns a multiple
+  of 128. Accessible via `hypernix stml --vram N --params N` CLI.
+- **`STML`** — training-time context manager that enforces an `untrained_max_context`
+  hard cap and folds long sequences into the batch dimension using
+  `segment_length`-sized chunks `(batch × num_segments, segment_length)`,
+  so the model trains on all the data rather than just a truncated slice.
+  Accepts an optional `regulator` (`Abbicus` / `TurboAbbicus`) that is applied
+  first. Compatible with `old_oven.CodeOven.train()` and `hypernix.train.train()`.
+
+✨ **`TurboAbbicus` — exponential curriculum regulator.** New curriculum
+class (`hypernix.abbicus.TurboAbbicus`) configured via `TurboAbbicusConfig`.
+- **Exponential growth** — context grows as `base × exp(k × progress)` from
+  25% of base to `hard_cap` (vs. linear Abbicus).
+- **Configurable `hard_cap`** — absolute maximum context in tokens.
+- **Sine-wave oscillation** — when the cap is reached, context oscillates
+  around `hard_cap` using `sin(step × frequency) × amplitude`, adjusted by
+  host CPU load. GPU utilisation is never used as a change factor.
+- **VRAM safeguard** — on each `step()`, VRAM allocation is checked; if it
+  exceeds `vram_safety_threshold` (default 90%), context is scaled back 10%.
+  It recovers +5% per step when pressure eases.
+
+✨ **`tvtop++` layout, color, and resize fixes.**
+- Fixed a layout-tree bug where `layout["body"].split_column()` was called
+  *after* a `split_row()`, causing border shifting on every refresh. The
+  layout is now rebuilt as a clean static tree (`body → top/bottom → left/right`).
+- Fixed hardware panel colors to match original `tvtop` (CPU=green,
+  RAM=magenta, GPU=red; was all-default before).
+- Fixed `Console` being created with a hardcoded `width=term_width` that
+  prevented the dashboard from adapting when the terminal was resized.
+- Made graph width and log-tail line width dynamic (scale with `console.width`).
+- Log tail now shows 8 lines (was 6).
+
+✨ **`hypernix stml` CLI subcommand.** New `hypernix stml` command exposes
+`calculate_vram_context` from the shell with `--vram`, `--params`,
+`--batch-size`, `--precision`, `--num-layers`, `--num-heads`, `--head-dim`.
+
+✨ **`hypernix train run` curriculum flags.** Added `--use-abbicus`,
+`--use-turbo-abbicus`, `--use-stml`, `--untrained-max-context`,
+`--segment-length` to `hypernix train run`.
+
+🔧 **Version bump.** `0.70.4b11`.
+
+📚 **Documentation.** Updated `Abbicus.md` with full TurboAbbicus reference.
+New `STML.md` wiki page. Added `qa` section to `Kitchen.md`. Updated `Home.md`.
+
+🛡️ **59 new tests** in `tests/test_v0704b11_features.py` covering all new
+modules, config classes, CLI integration, layout correctness, and train/oven
+signatures. Tests are version-resilient (check APIs and behaviour, not
+internal details).
+
+---
+
+## 0.70.4b1
+
+✨ **`hnx` CLI Shortcut.** Added a new CLI shortcut alias `hnx` which matches all capability of the main `hypernix` command.
+
+✨ **`tvtop++` / `tvtoppp` Live Dashboard.** Created a premium, highly-styled console training monitor featuring rounded boxes, interactive spinning loaders, deep color palettes, a comprehensive **Process Monitor** panel (tracking python/training PIDs, CPU%, memory, and command names), and extended GPU telemetry.
+
+✨ **Resilient Log Parser.** Overhauled the log parser (both for `tvtop` and `tvtop++`) to recursively check and parse irregular format log files (tqdm, JSON, Lightning) for loss (e.g. `loss=`, `loss:`), step count/fractions, learning rate, and throughput.
+
+✨ **Asymptotic Loss Decay Curve.** Replaced simple linear extrapolation of loss predictions with a dampened exponential decay simulation that curves asymptotically, avoiding divergent loss lines.
+
+✨ **Block-Style Hardware History.** Added color-coded Unicode density blocks (`░▒▓█`) representing hardware history for CPU, RAM, and GPU.
+
+🛡️ **14 new tests.** Added tests for `lazy_suzan` (v0.70.3 additional tests) and the updated log parser, block history, loss curve estimations, and `tvtop++` dashboard.
+
+🔧 **Version Bump.** Updated all version files across the package to `0.70.4b1`.
+
+---
+
+## 0.70.3b2
+
+✨ **Web UI ground-up rebuild.** Replaced the monolithic inline HTML dashboard with a modular static frontend (`webui_static/`) served by a threaded HTTP server. Tailscale is now **opt-in only** via `-T` / `--tailscale`; local-only is the default. Fixed the `WebUIServer` constructor mismatch that broke CLI launches.
+
+✨ **`Tupperware` — automated dataset round splitting.** New module splits a chosen dataset into N training rounds with automatic step budgets, per-round optimal LR (scale-aware heuristic), warmup/cooldown ratios, and optional evaluation at the end of each round. Integrates with `new_fridge.plot_round_losses` for multi-round loss charts.
+
+✨ **`StovetopV3CookerPlus` (v0.70.3).** Pascal-safe V3Plus variant with forced sm_61 kernels, adaptive gradient clipping, EMA shadow weights, and optional QAT via `QuantConfig`.
+
+✨ **`HyperNixQuantizer` — quantize facade.** Remade the quantize surface with use-case profiles (`chat`, `code`, `edge`, `quality`, `reference`), batch planning/runs, and a formatted catalog printer. Existing `quantize_gguf` / `CATALOG` API unchanged.
+
+📚 **Wiki expansion.** Dedicated pages for Pressure Cooker v3, Abbicus, Frameworks, Tupperware, and a Roadmap (0.70.4 → 0.70.6 → 0.71.2). Updated Ovens, Fridges, and Home index.
+
+🔧 **`old_fridge` / `old_oven` distributed unwrap.** `unwrap_model()` now peels DDP, FSDP, and DataParallel wrappers; `CodeOven.train` binds optimizers to the unwrapped core.
+
+---
+
+## 0.70.3
+
+✨ **`lazy_suzan` — High-efficiency decentralized multi-GPU linking.** A new module allowing linking of multiple GPUs without a physical NVLink, utilizing fp8/int8/topk gradient compression, overlapped backward-pass communication, and a custom P2P ring topology to bypass standard NCCL bottlenecks.
+
+✨ **`PressureCookerV3` Variants.** Added `StovetopV3Cooker` for safe backwards compatibility on older CUDA 6.1 (Pascal) hardware by disabling fused/foreach kernels. Added `CookerLite` for a heavily optimized CPU-only training loop. Aliased the legacy `peak_lr` parameter to the standard PyTorch `lr` naming convention.
+
+🐛 **`ComputeFramework` Crash Fix.** Fixed string-based instantiation crashes in `instant_pot.py` when initializing `ComputeFramework`, and properly added `backward()` and `step()` bindings to allow seamless hookups with the `lazy_suzan` auto-synchronizer.
+
+---
+
+## 0.70.1
+
+✨ **WebUI Design Rewrite.** Completely rebuilt the `webui.py` frontend using a premium glassmorphism aesthetic. Removed generic styles in favor of vibrant gradients, deep blurred backgrounds, dynamic hover animations, and a sleek dark mode. The UI now looks strictly modern and state-of-the-art.
+
+✨ **`tvtop` Instant Boot & Hardware Telemetry.** `tvtop` now starts up instantly due to lazy loading heavy modules (`abbicus`, `train`) in `hypernix/__init__.py`. Added historical line-graphs (up to 120 ticks) for CPU, RAM, and GPU utilisation directly in the TUI. Added a predictive loss curve extending the current loss trajectory into the future for easy estimation of convergence. Fixed a parsing error with `nvidia-smi` on certain GPU names that broke VRAM stats.
+
+✨ **`workshop` Conversational Streaming.** Rewrote the `ASRToLLMToTTS` pipeline in `workshop.py` to stream generator-based sentences for real-time conversational flow, heavily reducing time-to-first-audio-byte compared to the previous blocking implementation.
+
+✨ **`instant_pot` Modernization.** The one-shot `brew()` trainer now gracefully supports `PressureCookerV3`, automatically regulates context windows with `Abbicus`, and implements multi-device distributions via `ComputeFramework`. Upgraded `old_oven` and `old_fridge` to support seamlessly unwrapping models bound to FSDP/DDP topologies.
+
+🐛 **`PressureCookerV3` LR Floor Fix.** Added a `1e-6` minimum floor to the scheduled learning rate drop to prevent catastrophic model collapse or stalled training when the LR scheduler zeroes out near the end of the steps.
+
+🛡️ **Mixed-Precision Test Suite.** Vastly expanded unit testing in `tests/` specifically benchmarking `PressureCookerV3` memory savings across FP8, FP64, Q5.5, and Q4M variants vs `AdamW`.
+
 ---
 
 ## 0.70.0

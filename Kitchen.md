@@ -224,16 +224,16 @@ last persisted phase.
 
 ## pressure_cooker
 
-AdamW + three-phase LR schedule + lookahead, in one `torch.optim.Optimizer`
+AdamW + three-phase LR schedule + lookahead, all unified within the `PressureCookerV3`
 subclass. No separate scheduler object — the schedule is driven by
-`PressureCooker._step`.
+`PressureCookerV3._step`.
 
 ```python
-from hypernix import pressure_cooker
+from hypernix.pressure_cooker_v3 import PressureCookerV3, StovetopV3Cooker, CookerLite
 
-opt = pressure_cooker.pressure_cooker(
+opt = PressureCookerV3(
     model.parameters(),
-    peak_lr=3e-4,
+    lr=3e-4,                   # (formerly peak_lr)
     warmup_steps=200,          # 0 -> peak, linear
     plateau_steps=1000,        # peak, constant
     cooldown_steps=200,        # peak -> 0, cosine
@@ -256,7 +256,7 @@ for batch in loader:
 ### Why a custom optimizer?
 
 Stock `AdamW` + `torch.optim.lr_scheduler.CosineAnnealingLR` covers
-most cases. `PressureCooker` is a single-object answer when you want:
+most cases. `PressureCookerV3` is a single-object answer when you want:
 
 1. **One step call owns the whole schedule** — no risk of forgetting
    `scheduler.step()`, no order-of-operations bugs.
@@ -266,6 +266,11 @@ most cases. `PressureCooker` is a single-object answer when you want:
 3. **Lookahead's "slow weights" seal** — the Zhang et al. 2019 trick
    that empirically stabilizes AdamW on narrow networks. Off by
    default (`lookahead_k=0`); set to 5 or 10 to enable.
+
+### Hardware-Specific Variants
+If you are running on specialized hardware, use the explicit variants:
+- **`StovetopV3Cooker`**: Automatically disables fused and foreach kernels to run safely on older CUDA 6.1 (Pascal) GPUs like the GTX 1080.
+- **`CookerLite`**: Strips out lookahead and EMA by default and forces safe CPU-only operations for a much faster training loop on non-GPU hardware.
 
 Introspection helpers:
 
@@ -519,3 +524,94 @@ trained = instant_pot.brew({
 Or, for anything with more moving parts, stitch together the individual
 subsystems (oven, freezer, alarms, fridges, ranges) directly — instant
 pot is for the cases where the defaults are right.
+
+---
+
+## qa (v0.70.4)
+
+`QAProcessor` turns structured datasets into raw text strings for causal
+language model training. It works with `salt_shaker` and `pepper_shaker` for
+optional seasoning, and supports two training modes: **question-answer**
+(predicts an answer given a question) and **predict-next** (concatenates the
+two fields for next-token prediction).
+
+```python
+from hypernix.qa import QAProcessor
+
+# From a list of dicts
+data = [
+    {"question": "What is AI?", "answer": "Artificial Intelligence."},
+    {"question": "What is ML?", "answer": "Machine Learning."},
+]
+for text in QAProcessor(data, format_mode="question_answer"):
+    print(text)
+# Question: What is AI?
+# Answer: Artificial Intelligence.
+
+# From a JSONL file
+for text in QAProcessor("dataset.jsonl"):
+    ...
+```
+
+### Supported input formats
+
+| Format | How it's parsed |
+|---|---|
+| `list[dict]` with `question`/`answer` keys | Direct extraction |
+| `list[dict]` with `instruction`/`completion` keys | Automatic fallback |
+| `list[dict]` with `prompt`/`response`/`input`/`output` keys | Automatic fallback |
+| JSONL file path | Parsed line-by-line |
+| Plain text file with tab/`::` / ` \| ` delimiter | Split on first delimiter |
+| Any `Iterable[str]` | JSON-parse attempted, then delimiter split |
+
+### Format modes
+
+```python
+# Question-Answer mode (default)
+proc = QAProcessor(data, format_mode="question_answer")
+# → "Question: {q}\nAnswer: {a}"
+
+# Predict-next mode (plain concatenation)
+proc = QAProcessor(data, format_mode="predict_next")
+# → "{q} {a}"
+```
+
+### Seasoning (salt_shaker / pepper_shaker)
+
+Shakers are applied **to the raw question/answer fields before templating**,
+which keeps `Question:` and `Answer:` template keywords intact and maximises
+efficiency.
+
+```python
+from hypernix import salt_shaker, pepper_shaker
+from hypernix.qa import QAProcessor
+
+salt = salt_shaker.FromTheBag(source=[], rate=0.02, seed=0)
+pepper = pepper_shaker.SmallShaker(source=[], rate=0.05, seed=0)
+
+proc = QAProcessor(
+    data,
+    salt_shaker=salt,
+    pepper_shaker=pepper,
+    season_target="both",    # "question" | "answer" | "both"
+)
+for text in proc:
+    ...
+```
+
+`pepper_shaker` is applied first, then `salt_shaker`.
+
+### QAProcessor reference
+
+```python
+QAProcessor(
+    source,                        # path, list[dict], list[str], or any Iterable
+    salt_shaker=None,              # optional salt_shaker.Shaker instance
+    pepper_shaker=None,            # optional pepper_shaker.Shaker instance
+    format_mode="question_answer", # "question_answer" or "predict_next"
+    question_key="question",       # dict key for question field
+    answer_key="answer",           # dict key for answer field
+    season_target="both",          # which field(s) to season
+)
+```
+
