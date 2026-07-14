@@ -31,38 +31,141 @@ see the [top-level README](../README.md).
 ## The subsystem map
 
 ```
-                 ┌──────────────┐
-                 │  download    │  huggingface-hub + KNOWN_MODELS
-                 └──────┬───────┘
-                        ▼
-          ┌───────────────────────────┐
-          │        train              │  HyperNixConfig / Model
-          │  (init, expand, loop,     │  AutoModel fallback for
-          │   load_snapshot)          │  Gemma 4 / Qwen 3.5+ / GLM 5 / …
-          └──────┬────────────┬───────┘
-                 │            │
-                 ▼            ▼
-          ┌───────────┐  ┌───────────┐
-          │ old_oven  │  │  new_oven │  new_oven = fresh init in
-          │ (preheat) │  │           │  one of 20+ ARCH_PRESETS
-          └─────┬─────┘  └─────┬─────┘
-                └──────┬──────┘
-                       ▼
-         ┌──────────────────────────────┐
-         │        CodeOven              │  .complete, .chat, .fill,
-         │                              │  .train, .save_pt
-         └──────────────────────────────┘
-
-                           Assist modules
-                                │
-            ┌──────────────┬────┴────┬──────────────┐
-            ▼              ▼         ▼              ▼
-       freezer         old_fridge  mediocre_   new_fridge
-       (VRAM mgr)      (memory)    fridge       (graphing)
-                                   (datasets)
-
-       convert → quantize → upload     (GGUF pipeline)
-```
+             
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              CLI Surface                                    │
+│  hnx │ hypernix │ tvtop │ tvtop++ │ hyped │ hypernix stml │ eth │ brew      │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           Inference & Chat Layer                            │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐     │
+│  │  cookbook   │  │  countertop │  │    menu     │  │   injection     │     │
+│  │(chat templates│  │(multi-turn   │ │(personas  |  │(ThinkingInjector│     │
+│  │  for_model) │  │  history)   │  │  presets)   │  │ SystemOverride) │     │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └─────────────────┘     │
+│         │                │                │                                 │
+│  ┌──────┴──────┐  ┌──────┴──────┐  ┌─────┴──────┐  ┌─────────────────┐      │
+│  │    bell     │  │    flour    │  │  deep_fryer │ │     whisk       │      │
+│  │(streaming   │  │(logits proc │  │(weight noise│ │(SWA / EMA / GM  │      │
+│  │  callback)  │  │ repetition) │  │  augment)  │  │  checkpoint avg)│      │
+│  └─────────────┘  └─────────────┘  └────────────┘  └─────────────────┘      │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         Core Oven (Generation)                              │
+│                                                                             │
+│                 ┌──────────────┐                                            │
+│                 │   download   │  huggingface-hub + KNOWN_MODELS            │
+│                 │  (snapshot)  │  AutoModel fallback (Gemma 4 / Qwen 3.5+   │
+│                 └──────┬───────┘   / GLM 5 / DeepSeek / GPT-OSS …)          │
+│                        │                                                    │
+│                        ▼                                                    │
+│          ┌───────────────────────────┐                                      │
+│          │        train              │  HyperNixConfig / Model              │
+│          │  (init, expand, loop,     │  init_from_scratch /expand_checkpoint│
+│          │   load_snapshot)          │  ComputeFramework (multi-device)     │
+│          └──────┬────────┬───────────┘  lazy_suzan (decentralized multi-GPU)│
+│                 │        │                                                  │
+│                 ▼        ▼                                                  │ 
+│          ┌───────────┐  ┌───────────┐                                       │
+│          │ old_oven  │  │  new_oven │  new_oven = fresh init in             │
+│          │ (preheat) │  │           │  one of 20+ ARCH_PRESETS              │
+│          └─────┬─────┘  └─────┬─────┘                                       │
+│                └──────┬──────┘                                              │
+│                       ▼                                                     │
+│         ┌──────────────────────────────┐                                    │
+│         │        CodeOven              │  .complete, .chat, .fill,          │
+│         │                              │  .train, .save_pt / .load_pt       │
+│         └──────────────────────────────┘                                    │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        Training Orchestration                               │
+│                                                                              │
+│  ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐ ┌─────────────┐ │
+│  │ pressure_cooker │ │ pressure_cooker │ │    abbicus      │ │   smoke_alarm │
+│  │   (Stovetop /   │ │      v3         │ │  (linear)       │ │  (Rads / Gas│ │
+│  │  Electric /     │ │ (StovetopV3 /   │ │  TurboAbbicus   │ │  / Modern / │ │
+│  │  Induction /    │ │  V3Plus QAT /   │ │  (exponential + │ │  AutoAlarm) │ │
+│  │  Pro / Universal)│ │  CookerLite)    │ │  sine + VRAM)   │ │            │ │
+│  └─────────────────┘ └─────────────────┘ └─────────────────┘ └─────────────┘ │
+│                                                                              │
+│  ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐ ┌─────────────┐ │
+│  │    cake_pan     │ │    apron        │ │     plasma      │ │     ups     │ │
+│  │ (CPU+GPU guard) │ │ (RNG-state ctx) │ │ (GPU benchmark +│ │ (weather /  │ │
+│  │                 │ │                 │ │  calibration)   │ │  outage)    │ │
+│  └─────────────────┘ └─────────────────┘ └─────────────────┘ └─────────────┘ │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────────┐ │
+│  │                    STML (Short Term Memory Loss)                        │ │
+│  │   context manager — segment folding, untrained cap, VRAM calculator     │ │
+│  └─────────────────────────────────────────────────────────────────────────┘ │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           Data & Dataset Layer                              │
+│                                                                              │
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────────────────┐ │
+│  │  lunchbox   │ │ cutting_board│ │  tupperware │ │        strainer         │ │
+│  │(HF-Hub fix) │ │(train/val/  │ │(round split │ │ (Colander / FineMesh /  │ │
+│  │             │ │  test split) │ │  + optimal LR)│ │  NutMilkBag / Cheesecloth│ │
+│  └─────────────┘ └─────────────┘ └─────────────┘ └─────────────────────────┘ │
+│                                                                              │
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────────────────┐ │
+│  │ salt_shaker │ │ pepper_shaker│ │     qa      │ │    food_processor       │ │
+│  │ (augmenter) │ │ (augmenter)  │ │(QAProcessor │ │   (SliceBlade / …)      │ │
+│  └─────────────┘ └─────────────┘ └─────────────┘ └─────────────────────────┘ │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────────┐ │
+│  │  mediocre_fridge (judge-data synthesis) │ new_fridge (graphing)        │ │
+│  └─────────────────────────────────────────────────────────────────────────┘ │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         Assist & Housekeeping Modules                       │
+│                                                                              │
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────────────────┐ │
+│  │   freezer   │ │ old_fridge  │ │   recipe_book│ │       compactor         │ │
+│  │(VRAM mgr:   │ │(memory      │ │(named-config │ │  (zip old checkpoints)   │ │
+│  │ Old / New / │ │ housekeeping)│ │   registry)  │ │                         │ │
+│  │ Flash / auto)│ │             │ │              │ │                         │ │
+│  └─────────────┘ └─────────────┘ └─────────────┘ └─────────────────────────┘ │
+│                                                                              │
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────────────────┐ │
+│  │    timer    │ │ thermometer │ │  dishwasher │ │        outage           │ │
+│  │(Kitchen /   │ │(Instant /   │ │(Hand / Quick│ │  (display blanker ctx) │ │
+│  │  Egg /      │ │  Probe /    │ │  / Normal /  │ │   xset / wlopm / pmset  │ │
+│  │  Interval / │ │  Infrared / │ │  HeavyDuty)  │ │   / Windows backends    │ │
+│  │  Pomodoro)  │ │  Digital)   │ │              │ │                         │ │
+│  └─────────────┘ └─────────────┘ └─────────────┘ └─────────────────────────┘ │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────────┐ │
+│  │  ethanol (GPU overclock helper) │ tv / tvtop++ (training dashboard)     │ │
+│  └─────────────────────────────────────────────────────────────────────────┘ │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         Quantization & Export                                 │
+│                                                                              │
+│  ┌─────────────────────────────────────────────────────────────────────────┐ │
+│  │  convert → HyperNixQuantizer → quantize (GGUF / k-quants / IQ-quants)  │ │
+│  │  → upload                                                               │ │
+│  │  QUANT_CATALOG: 49 aliases (F32…IQ4_XS) + quant_recommended /           │ │
+│  │  quant_for_size / quant_estimate_size / quant_resolve_spec              │ │
+│  └─────────────────────────────────────────────────────────────────────────┘ │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘```
 
 ## Design principles
 
