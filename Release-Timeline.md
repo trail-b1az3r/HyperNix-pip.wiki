@@ -65,3 +65,34 @@ timeline
         : e6f964b - Change version to 0.70.6-3 and update changelog
 ```
 
+## Release v0.71.1 (2026-07-21)
+
+```mermaid
+timeline
+    title Release v0.71.1 Commits
+    0.71.1
+        : 30a263f - 0.71.1
+        : 1778daa - chore- update JSON stats (scheduled)
+        : c391796 - chore- update JSON stats (scheduled)
+        : cb07ec8 - fixes
+```
+
+## Release v0.71.2 (2026-07-22)
+
+```mermaid
+timeline
+    title Release v0.71.2 Commits
+    0.71.2
+        : 488f761 - 0.71.2, MAJOR hyped tui improvements
+```
+
+## Release v0.71.3 (2026-07-22)
+
+```mermaid
+timeline
+    title Release v0.71.3 Commits
+    0.71.3
+        : dd6f0b6 - Update version check to 0.71.3
+        : 67faf60 - 0.71.3, minor hyped improvements
+```
+
