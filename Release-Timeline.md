@@ -122,3 +122,61 @@ timeline
 ```
 
 
+## Release v0.71.4b2 (2026-07-26)
+
+```mermaid
+timeline
+    title Release v0.71.4b2 Commits
+    0.71.4b2
+        : c2d87c9 - upload fixed hyped version
+        : 3564b64 - Delete src/hypernix/hyped.py
+        : 5591c64 - 0.71.4b2, hyped pro, base hyped fixes, model updates, wiki updates and more
+        : 98dc5f4 - chore- update JSON stats (scheduled)
+```
+
+## Release v0.71.4b2 (2026-07-26)
+
+```mermaid
+timeline
+    title Release v0.71.4b2 Commits
+    0.71.4b2
+        : bcfb3e2 - Rename 'hyped+' to 'hyped-plus' in pyproject.toml
+```
+
+## Release v0.71.4b3 (2026-07-27)
+
+```mermaid
+timeline
+    title Release v0.71.4b3 Commits
+    0.71.4b3
+        : 14fad15 - Update package data to include JavaScript files
+        : 5330224 - Add package data configuration for JavaScript files
+        : c73a6c0 - Add debug statements for Node.js and JS file checks
+        : d54048a - Update license from Apache-2.0 to LLU-0.1
+        : ede2f62 - Add LICENSE-betaversionofit file
+        : 0fecb91 - Delete LICENSE
+        : 930578a - Add files via upload
+        : 6c6eb50 - hypernix v0.71.4b2 [skip ci]
+        : bcfb3e2 - Rename 'hyped+' to 'hyped-plus' in pyproject.toml
+```
+
+## Release v0.71.4b4 (2026-07-27)
+
+```mermaid
+timeline
+    title Release v0.71.4b4 Commits
+    0.71.4b4
+        : 883dd54 - Add files via upload
+        : 46baf40 - Delete src/hypernix/hyped_pro.js
+```
+
+## Release v0.71.4b5 (2026-07-28)
+
+```mermaid
+timeline
+    title Release v0.71.4b5 Commits
+    0.71.4b5
+        : 07c8de7 - 0.71.4b5 - fixes
+        : 6c545a3 - chore- update JSON stats (scheduled)
+```
+
