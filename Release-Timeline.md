@@ -180,3 +180,74 @@ timeline
         : 6c545a3 - chore- update JSON stats (scheduled)
 ```
 
+## Release v0.71.4rc1 (2026-08-05)
+
+```mermaid
+timeline
+    title Release v0.71.4rc1 Commits
+    0.71.4rc1
+        : feb773e - took a bit to do the following- 1 fix hyped, 2- imprvoe it 3- add api's, 4- take a break
+        : bbec0c4 - chore- update JSON stats (scheduled)
+        : e8219d4 - chore- update JSON stats (scheduled)
+        : e8b1b73 - chore- update JSON stats (scheduled)
+        : 2d0693a - chore- update JSON stats (scheduled)
+```
+
+## Release v0.71.4 (2026-08-05)
+
+```mermaid
+timeline
+    title Release v0.71.4 Commits
+    0.71.4
+        : af8b224 - cli fixes
+        : dc6cbc9 - Update README with fixes and new resources
+        : 26d1135 - chore- update JSON stats (manual run)
+        : dd5cfc2 - hypernix v0.71.4rc1 [skip ci]
+        : feb773e - took a bit to do the following- 1 fix hyped, 2- imprvoe it 3- add api's, 4- take a break
+        : bbec0c4 - chore- update JSON stats (scheduled)
+        : e8219d4 - chore- update JSON stats (scheduled)
+        : e8b1b73 - chore- update JSON stats (scheduled)
+        : 2d0693a - chore- update JSON stats (scheduled)
+        : b307034 - hypernix v0.71.4b7 [skip ci]
+        : afb17c1 - next beta- major improveve ments to hyped-pro, miltilama
+        : 98344cd - chore- update JSON stats (scheduled)
+        : 050a5de - chore- update JSON stats (scheduled)
+        : cc3811d - hypernix v0.71.4b6 [skip ci]
+        : f983974 - 0.71.4b6 - major hyped improvements, actual model downloading, hyped gui, and more
+```
+
+## Release v0.71.4-1 (2026-08-06)
+
+```mermaid
+timeline
+    title Release v0.71.4-1 Commits
+    0.71.4-1
+        : 565db59 - Fix license text in pyproject.toml
+        : 516b315 - Update license in pyproject.toml
+        : 092824a - Update LICENSE file
+        : 22c3fbe - chore- update JSON stats (scheduled)
+```
+
+## Release v0.71.4-2 (2026-08-09)
+
+```mermaid
+timeline
+    title Release v0.71.4-2 Commits
+    0.71.4-2
+        : 35cc8d7 - MEEP
+        : 73c83d0 - fioerkfkjgn FUCK
+        : 6ae4b41 - Update web UI implementation and enhance module discovery
+        : ceb0b68 - chore- update JSON stats (scheduled)
+        : 73a7a2e - chore- update JSON stats (scheduled)
+        : 9ff15c8 - chore- update JSON stats (scheduled)
+```
+
+## Release v0.71.4-3 (2026-08-09)
+
+```mermaid
+timeline
+    title Release v0.71.4-3 Commits
+    0.71.4-3
+        : 46a3e59 - Remove webui command from HyperNix CLI
+```
+
