@@ -742,3 +742,145 @@ timeline
         : b91bb63f - chore- update JSON stats (scheduled)
 ```
 
+## Release v0.72.5 (2026-09-16)
+
+```mermaid
+timeline
+    title Release v0.72.5 Commits
+    0.72.5
+        : bbc1b156 - release- bump install-t1.sh with the other three, and compare files not wheels
+        : faee5534 - A HyperNix model runner, settings, memory and tool calling
+        : 3f05aaf6 - The version it actually is, the runner from the phone, and edit mode
+        : 345cf4c1 - ios- the engine step was skipped on every push, and HyperLink grew four things
+        : 2987d12e - Refactor pip install command for user site-packages
+        : 8588ed07 - Add --break-system-packages option to pip install
+        : b672593b - Update version numbers in install-t1.sh
+        : 3816faa3 - quant + prot- the router the quantiser was crushing, and a screen that stayed on
+        : cc94bf5a - t1- run a model without LM Studio, and switch it from the API
+        : 182b1efc - t1- index the models this machine has, and estimate what they cost
+        : 88c9024f - t1- noodle over the API — files, edits, fish and archives
+        : 087a6cf0 - t1- /chat/compact/* — making a long conversation fit again
+        : 6c58a994 - Fix the CI build break, and ship an IPA that can run a model
+        : 1803aaab - t1- what the server's hardware is doing, and how long it has been up
+        : 030bf41b - hyperlink- one model list from every source, and a Stop that stops
+```
+
+## Release v0.72.5.post1 (2026-09-16)
+
+```mermaid
+timeline
+    title Release v0.72.5.post1 Commits
+    0.72.5.post1
+        : b55b6e71 - ios- fix the Swift that did not compile, and stop CI hiding the rest
+        : 1062fa94 - Auto-update README header (hourly)
+        : 1ebe8469 - hypernix v0.72.5 [skip ci]
+        : bbc1b156 - release- bump install-t1.sh with the other three, and compare files not wheels
+        : faee5534 - A HyperNix model runner, settings, memory and tool calling
+        : 3f05aaf6 - The version it actually is, the runner from the phone, and edit mode
+        : 345cf4c1 - ios- the engine step was skipped on every push, and HyperLink grew four things
+        : 2987d12e - Refactor pip install command for user site-packages
+        : 8588ed07 - Add --break-system-packages option to pip install
+        : b672593b - Update version numbers in install-t1.sh
+        : 3816faa3 - quant + prot- the router the quantiser was crushing, and a screen that stayed on
+        : cc94bf5a - t1- run a model without LM Studio, and switch it from the API
+        : 182b1efc - t1- index the models this machine has, and estimate what they cost
+        : 88c9024f - t1- noodle over the API — files, edits, fish and archives
+        : 087a6cf0 - t1- /chat/compact/* — making a long conversation fit again
+```
+
+## Release v0.72.5.post3 (2026-09-16)
+
+```mermaid
+timeline
+    title Release v0.72.5.post3 Commits
+    0.72.5.post3
+        : f9a73ca9 - release- stage the file the bump writes, and survive the branch moving
+        : dd35954e - Auto-update README header (hourly)
+        : e177bd25 - ios- `?? (try await ...)` cannot work, and my guard could not see it
+```
+
+## Release v0.72.5.post4 (2026-09-16)
+
+```mermaid
+timeline
+    title Release v0.72.5.post4 Commits
+    0.72.5.post4
+        : 561c8499 - ios- declare the CodingKeys that nothing was synthesising
+```
+
+## Release v0.72.5.post5 (2026-09-16)
+
+```mermaid
+timeline
+    title Release v0.72.5.post5 Commits
+    0.72.5.post5
+        : e72a66ea - tests- the blanking tests described a session the code never saw
+        : d5612d45 - ios- a Siri phrase cannot name a String parameter
+```
+
+## Release v0.72.5.post6 (2026-09-16)
+
+```mermaid
+timeline
+    title Release v0.72.5.post6 Commits
+    0.72.5.post6
+        : e16edf58 - ci- check the bundle that ships, not the project that made it
+        : 03930629 - ios- stop shipping a CarPlay entitlement the build does not hold
+        : 52544ab1 - ios- nothing in CI had ever started the app
+```
+
+## Release v0.72.5.post8 (2026-09-16)
+
+```mermaid
+timeline
+    title Release v0.72.5.post8 Commits
+    0.72.5.post8
+        : 726ddb59 - ci- a check that cannot fail is not coverage
+        : fc4b7d21 - ios- the launch test raced the simulator, and lost
+        : e2fdb084 - ci- main's iOS builds were cancelling each other
+```
+
+## Release v0.72.5.post9 (2026-09-16)
+
+```mermaid
+timeline
+    title Release v0.72.5.post9 Commits
+    0.72.5.post9
+        : d5d9b874 - ci- put the framework verdict in the summary too
+        : 99b86743 - ios- embed llama.framework, which is dynamic
+        : 2ade3a1f - docs- the entitlement did not cause the crash
+        : 7de3d059 - Auto-update README header (hourly)
+        : 5ae0e1f1 - ci- say in the summary what the shipped bundle carried
+```
+
+## Release v0.72.5.post10 (2026-09-16)
+
+```mermaid
+timeline
+    title Release v0.72.5.post10 Commits
+    0.72.5.post10
+        : 9c98a24d - models- say where the scan looked and what was in there
+        : 6ab301e3 - Auto-update README header (hourly)
+```
+
+## Release v0.72.5.post11 (2026-09-16)
+
+```mermaid
+timeline
+    title Release v0.72.5.post11 Commits
+    0.72.5.post11
+        : e9e53197 - chore- update JSON stats (scheduled)
+        : 46047fec - models- reconcile 'Models registered 44' with an empty picker
+        : a75a750b - t1api- add GET /version, and stop a stale process looking like a wrong number
+        : aad95131 - models- say where the scan looked and what was in there
+```
+
+## Release v0.72.5.post12 (2026-09-17)
+
+```mermaid
+timeline
+    title Release v0.72.5.post12 Commits
+    0.72.5.post12
+        : f49a394b - hyperlink- settings that could not be saved
+```
+
