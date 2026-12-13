@@ -72,6 +72,19 @@ train on it, and a GTX 1080 verifies all 20 of its kernels again.
   64) without changing a score, and uses PyTorch's path wherever no kernel
   was verified.
 
+✨ **`hnx cuda-cc61`: CUDA 13.x for Pascal again.** CUDA 13 cannot compile
+  for compute capability 6.1, so a GTX 1080 on a distribution with CUDA 13
+  had no working toolkit. `hnx cuda-cc61 build` clones the system-packaged
+  CUDA 13.x (every file `pacman`, `dpkg` or `rpm` says it owns) and replaces
+  its `nvcc` with a router: builds for anything below 7.5, or for no named
+  architecture on a Pascal machine, go to an installed CUDA 12.x with its
+  headers, libraries and an rpath; the rest go to 13.x. On Arch it writes a
+  `cuda-cc61` package that provides and conflicts with `cuda`;
+  `install --yes` and `restore --yes` swap it in and back. It needs the 580
+  driver (590 dropped Pascal) and a 12.x toolkit such as the AUR's
+  `cuda-12.9`, and says so when either is missing. See
+  [CUDA cc6.1](CUDA-cc61.md).
+
 ### Performance
 
 ⚡ The legacy Wok and HighPowerBlender pipelines now use configurable
@@ -93,6 +106,11 @@ train on it, and a GTX 1080 verifies all 20 of its kernels again.
 𖢥 JudgeExample validates labels and the judge-corpus generator validates
   sample counts and label ratios. Removed misleading deprecation notices
   that pointed active data/evaluation modules at the unrelated NeoOven.
+📦 HyperLink for the Mac is back: releases attach the Apple-silicon and
+  Intel `.dmg` again, and pull requests that touch `ios/` build them. The
+  Mac build had broken because `platformFilter: ios` in `ios/project.yml`
+  (XcodeGen only reads `iOS`) embedded the iPhone-only Live Activity
+  extension in the Mac app.
 🐛 `hnx flash build` refused a correct `fl_fwd_d128_f32_i8` on a GTX 1080
   (error 1.14e-4, allowed 1e-4): its check quantised q and k on the GPU for
   the kernel and again on the CPU for the reference, and the two roundings
@@ -112,6 +130,13 @@ train on it, and a GTX 1080 verifies all 20 of its kernels again.
   every gradient, 40-wide heads, the kernels counted as they run); the int8
   check passing a kernel whose inputs were rounded as a GPU rounds them;
   the build check at all three head widths.
+
+🧪 `tests/system/test_cuda_cc61.py`: the router's choice for every way
+  nvcc, CMake and PyTorch name an architecture; the router run end to end
+  against fake 12.x and 13.x toolkits (compiler, path remapping, rpath only
+  when linking); the clone from a prefix and from a pacman file list, the
+  PKGBUILD, the install and restore scripts, and the plan's driver and
+  toolkit checks.
 
 <details>
 <summary>0.73.3.dev1 — In-development bug-fix log</summary>
